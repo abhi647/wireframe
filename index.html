@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEO Dashboard - FMCG Executive Overview</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #323130;
+            --text-sec: #605e5c;
+            --text-muted: #a19f9d;
+            --border: #e1dfdd;
+            --accent: #0078d4;
+            --green: #107c10;
+            --yellow: #ffb900;
+            --red: #d13438;
+            --orange: #ff8c00;
+            --purple: #8764b8;
+            --nav-bg: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--nav-bg);
+            border-bottom: 2px solid var(--border);
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-inner {
+            max-width: 1800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            padding: 0 24px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: white;
+        }
+
+        .nav-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-sec);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+        }
+
+        .nav-tab:hover {
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        .nav-tab.active {
+            color: white;
+            background: var(--accent);
+        }
+
+        .nav-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .nav-meta .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-meta .live-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Main Content */
+        .dashboard {
+            padding: 80px 24px 24px;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .dashboard-section {
+            display: none;
+        }
+
+        .dashboard-section.active {
+            display: block;
+        }
+
+        /* Section Header */
+        .section-header {
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-icon {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent);
+            color: white;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .section-subtitle {
+            color: var(--text-sec);
+            font-size: 13px;
+        }
+
+        /* Filters */
+        .filters-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 14px;
+            min-width: 140px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
+        .filter-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-value {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* KPI Cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 18px 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+            border-left: 4px solid;
+        }
+
+        .kpi-card.blue { border-left-color: var(--accent); }
+        .kpi-card.green { border-left-color: var(--green); }
+        .kpi-card.red { border-left-color: var(--red); }
+        .kpi-card.orange { border-left-color: var(--orange); }
+        .kpi-card.yellow { border-left-color: var(--yellow); }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .kpi-title {
+            font-size: 11px;
+            color: var(--text-sec);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .kpi-badge {
+            font-size: 9px;
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .kpi-badge.ftd { background: #deecf9; color: var(--accent); }
+        .kpi-badge.mtd { background: #efe6f7; color: var(--purple); }
+        .kpi-badge.live { background: #dff6dd; color: var(--green); }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kpi-value.green { color: var(--green); }
+        .kpi-value.red { color: var(--red); }
+        .kpi-value.orange { color: var(--orange); }
+        .kpi-value.neutral { color: var(--text); }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .kpi-trend .change {
+            font-weight: 600;
+        }
+
+        .kpi-trend .change.up { color: var(--green); }
+        .kpi-trend .change.down { color: var(--red); }
+
+        /* Charts Row */
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        /* Visual Card */
+        .visual-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .visual-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-bottom: 2px solid var(--border);
+            background: #fafafa;
+        }
+
+        .visual-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .hierarchy-badge {
+            font-size: 10px;
+            padding: 4px 10px;
+            background: #e8f4fd;
+            color: var(--accent);
+            border-radius: 12px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+
+        .visual-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .visual-btn {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--text-sec);
+            font-size: 12px;
+        }
+
+        .visual-btn:hover {
+            background: var(--bg);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            padding: 16px;
+            height: 220px;
+        }
+
+        /* Matrix Table */
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .matrix-table th {
+            background: #fafafa;
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-sec);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border);
+            letter-spacing: 0.3px;
+        }
+
+        .matrix-table th.number {
+            text-align: right;
+        }
+
+        .matrix-table td {
+            padding: 10px 14px;
+            font-size: 12px;
+            border-bottom: 1px solid #f3f2f1;
+        }
+
+        .matrix-table td.number {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .matrix-table tbody tr {
+            transition: background 0.15s;
+        }
+
+        .matrix-table tbody tr:hover {
+            background: #fafafa;
+        }
+
+        .matrix-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Row Hierarchy */
+        .expand-icon {
+            width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            margin-right: 8px;
+            font-size: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .row-level-1 td:first-child {
+            padding-left: 40px;
+        }
+
+        .row-level-2 td:first-child {
+            padding-left: 64px;
+        }
+
+        .row-level-1 {
+            background: #fafafa;
+        }
+
+        .row-level-2 {
+            background: #f5f5f5;
+        }
+
+        /* Conditional Formatting */
+        .heat-cell {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .heat-good { background: rgba(16,124,16,0.12); color: var(--green); }
+        .heat-warning { background: rgba(255,185,0,0.15); color: #996600; }
+        .heat-bad { background: rgba(209,52,56,0.12); color: var(--red); }
+        .heat-neutral { color: var(--text-sec); }
+
+        /* Total Row */
+        .total-row {
+            background: #f3f2f1 !important;
+            font-weight: 700;
+        }
+
+        .total-row td {
+            border-top: 2px solid var(--border);
+            color: var(--text);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, #f0f7ff, #e8f4fd);
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            margin: 12px 16px;
+            font-size: 11px;
+            color: var(--text-sec);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .info-box-title {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 20px;
+            padding: 12px 18px;
+            background: #fafafa;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--text-sec);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* Status Indicator */
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-dot.green { background: var(--green); }
+        .status-dot.yellow { background: var(--yellow); }
+        .status-dot.red { background: var(--red); }
+        .status-dot.blue { background: var(--accent); }
+
+        /* Drill Button */
+        .drill-btn {
+            font-size: 11px;
+            padding: 5px 12px;
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .drill-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        /* Data Bar */
+        .data-bar-cell {
+            position: relative;
+        }
+
+        .data-bar {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 20px;
+            border-radius: 3px;
+            opacity: 0.2;
+        }
+
+        .data-bar-value {
+            position: relative;
+            z-index: 1;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .chart-row, .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 800px) {
+            .kpi-row {
+                grid-template-columns: 1fr;
+            }
+            .chart-row, .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .nav-tabs {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <div class="nav-logo">CEO</div>
+                <span class="nav-title">Executive Dashboard</span>
+            </div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showSection('plant')">Plant Performance</button>
+                <button class="nav-tab" onclick="showSection('cfa')">CFA Performance</button>
+                <button class="nav-tab" onclick="showSection('payment')">Payment Performance</button>
+            </div>
+            <div class="nav-meta">
+                <span class="live-indicator">Live Data</span>
+                <span>Last updated: 02-Dec-2025 10:48</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard">
+        <!-- PLANT PERFORMANCE -->
+        <section id="plant" class="dashboard-section active">
+            <div class="section-header">
+                <h1 class="section-title">
+                    <span class="section-icon">PL</span>
+                    Plant Performance
+                </h1>
+                <p class="section-subtitle">Production, Dispatch, Inventory & Quality Metrics</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-row">
+                <div class="filter-chip">
+                    <div class="filter-label">Plant</div>
+                    <div class="filter-value">All Plants</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">Date</div>
+                    <div class="filter-value">02-Dec-2025</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">Period</div>
+                    <div class="filter-value">MTD</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">Line</div>
+                    <div class="filter-value">All Lines</div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-row">
+                <div class="kpi-card blue">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Production (FTD)</span>
+                        <span class="kpi-badge ftd">FTD</span>
+                    </div>
+                    <div class="kpi-value neutral">12,450</div>
+                    <div class="kpi-trend">
+                        <span>cases</span>
+                        <span class="change up">↑ 8.2%</span>
+                        <span>vs yesterday</span>
+                    </div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Carton Fill Rate</span>
+                        <span class="kpi-badge mtd">MTD</span>
+                    </div>
+                    <div class="kpi-value green">94.2%</div>
+                    <div class="kpi-trend">
+                        <span class="change up">↑ 2.1%</span>
+                        <span>vs last month</span>
+                    </div>
+                </div>
+                <div class="kpi-card orange">
+                    <div class="kpi-header">
+                        <span class="kpi-title">OTIF %</span>
+                        <span class="kpi-badge ftd">FTD</span>
+                    </div>
+                    <div class="kpi-value orange">87.5%</div>
+                    <div class="kpi-trend">
+                        <span class="change down">↓ 1.3%</span>
+                        <span>vs target 92%</span>
+                    </div>
+                </div>
+                <div class="kpi-card red">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Trucks Pending Unload</span>
+                        <span class="kpi-badge live">LIVE</span>
+                    </div>
+                    <div class="kpi-value red">23</div>
+                    <div class="kpi-trend">
+                        <span>trucks &gt; 24hrs</span>
+                        <span class="change down">↑ 5</span>
+                        <span>from yesterday</span>
+                    </div>
+                </div>
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Avg Truck TAT</span>
+                        <span class="kpi-badge ftd">FTD</span>
+                    </div>
+                    <div class="kpi-value neutral">4.5 hrs</div>
+                    <div class="kpi-trend">
+                        <span class="change up">↓ 0.3 hrs</span>
+                        <span>improved</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="chart-row">
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Production Trend (7 Days)</span>
+                    </div>
+                    <div class="chart-container"><canvas id="prodTrendChart"></canvas></div>
+                </div>
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Plant-wise Production</span>
+                    </div>
+                    <div class="chart-container"><canvas id="plantProdChart"></canvas></div>
+                </div>
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Fill Rate & OTIF Trend</span>
+                    </div>
+                    <div class="chart-container"><canvas id="fillOtifChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Production Matrix -->
+            <div class="visual-card">
+                <div class="visual-header">
+                    <div>
+                        <span class="visual-title">Production by Plant</span>
+                        <span class="hierarchy-badge">Plant → Line → SKU</span>
+                    </div>
+                    <div class="visual-actions">
+                        <button class="visual-btn" title="Expand All">⊞</button>
+                        <button class="visual-btn" title="Export">↓</button>
+                        <button class="visual-btn" title="More">⋮</button>
+                    </div>
+                </div>
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Plant / Line / SKU</th>
+                            <th class="number">FTD (Cases)</th>
+                            <th class="number">MTD Avg</th>
+                            <th class="number">Target</th>
+                            <th class="number">Variance %</th>
+                            <th class="number">Op. Hrs</th>
+                            <th class="number">C/O Hrs</th>
+                            <th class="number">S/D Hrs</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Greater Noida Plant</strong></td>
+                            <td class="number data-bar-cell">
+                                <div class="data-bar" style="width:70%;background:var(--green)"></div>
+                                <span class="data-bar-value">5,240</span>
+                            </td>
+                            <td class="number">4,890</td>
+                            <td class="number">5,000</td>
+                            <td class="number"><span class="heat-good">+4.8%</span></td>
+                            <td class="number">22.5</td>
+                            <td class="number">1.2</td>
+                            <td class="number">0.3</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td><span class="expand-icon">+</span>Line 1 - Biscuits</td>
+                            <td class="number">2,100</td>
+                            <td class="number">1,950</td>
+                            <td class="number">2,000</td>
+                            <td class="number"><span class="heat-good">+5.0%</span></td>
+                            <td class="number">23.0</td>
+                            <td class="number">0.8</td>
+                            <td class="number">0.2</td>
+                        </tr>
+                        <tr class="row-level-2">
+                            <td>Cream Biscuit 200g</td>
+                            <td class="number">850</td>
+                            <td class="number">800</td>
+                            <td class="number">820</td>
+                            <td class="number"><span class="heat-good">+3.7%</span></td>
+                            <td class="number">-</td>
+                            <td class="number">-</td>
+                            <td class="number">-</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td><span class="expand-icon">+</span>Line 2 - Snacks</td>
+                            <td class="number">1,890</td>
+                            <td class="number">1,750</td>
+                            <td class="number">1,800</td>
+                            <td class="number"><span class="heat-good">+5.0%</span></td>
+                            <td class="number">22.0</td>
+                            <td class="number">1.5</td>
+                            <td class="number">0.5</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Baddi Plant</strong></td>
+                            <td class="number data-bar-cell">
+                                <div class="data-bar" style="width:55%;background:var(--orange)"></div>
+                                <span class="data-bar-value">4,120</span>
+                            </td>
+                            <td class="number">4,500</td>
+                            <td class="number">4,600</td>
+                            <td class="number"><span class="heat-bad">-10.4%</span></td>
+                            <td class="number">18.5</td>
+                            <td class="number">3.2</td>
+                            <td class="number">2.3</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Rudrapur Plant</strong></td>
+                            <td class="number data-bar-cell">
+                                <div class="data-bar" style="width:42%;background:var(--green)"></div>
+                                <span class="data-bar-value">3,090</span>
+                            </td>
+                            <td class="number">2,980</td>
+                            <td class="number">3,000</td>
+                            <td class="number"><span class="heat-good">+3.0%</span></td>
+                            <td class="number">21.0</td>
+                            <td class="number">1.8</td>
+                            <td class="number">1.2</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>TOTAL</strong></td>
+                            <td class="number"><strong>12,450</strong></td>
+                            <td class="number"><strong>12,370</strong></td>
+                            <td class="number"><strong>12,600</strong></td>
+                            <td class="number"><strong>-1.2%</strong></td>
+                            <td class="number"><strong>62.0</strong></td>
+                            <td class="number"><strong>6.2</strong></td>
+                            <td class="number"><strong>4.0</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="info-box">
+                    <div class="info-box-title">Drillthrough Available</div>
+                    Click any row to view detailed breakdown of Operational, Changeover, and Shutdown hours
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: rgba(16,124,16,0.3);"></div>
+                        Above Target
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: rgba(255,185,0,0.3);"></div>
+                        Within 5% of Target
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: rgba(209,52,56,0.3);"></div>
+                        Below Target
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispatch Performance -->
+            <div class="visual-card">
+                <div class="visual-header">
+                    <div>
+                        <span class="visual-title">Dispatch Performance</span>
+                        <span class="hierarchy-badge">Segment → Location</span>
+                    </div>
+                </div>
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Segment / Location</th>
+                            <th class="number">FTD Dispatch</th>
+                            <th class="number">MTD Avg</th>
+                            <th class="number">Fill Rate %</th>
+                            <th class="number">OTIF %</th>
+                            <th class="number">L1/L2 Trucks %</th>
+                            <th class="number">Loadability %</th>
+                            <th class="number">Avg TAT (hrs)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>CFA</strong></td>
+                            <td class="number">8,450</td>
+                            <td class="number">8,120</td>
+                            <td class="number"><span class="heat-good">95.2%</span></td>
+                            <td class="number"><span class="heat-warning">88.5%</span></td>
+                            <td class="number"><span class="heat-bad">12.3%</span></td>
+                            <td class="number"><span class="heat-good">92.1%</span></td>
+                            <td class="number">4.2</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td>Delhi CFA</td>
+                            <td class="number">2,340</td>
+                            <td class="number">2,200</td>
+                            <td class="number"><span class="heat-good">96.1%</span></td>
+                            <td class="number"><span class="heat-good">91.2%</span></td>
+                            <td class="number"><span class="heat-warning">8.5%</span></td>
+                            <td class="number"><span class="heat-good">94.5%</span></td>
+                            <td class="number">3.8</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td>Mumbai CFA</td>
+                            <td class="number">2,890</td>
+                            <td class="number">2,750</td>
+                            <td class="number"><span class="heat-good">94.8%</span></td>
+                            <td class="number"><span class="heat-warning">86.3%</span></td>
+                            <td class="number"><span class="heat-bad">15.2%</span></td>
+                            <td class="number"><span class="heat-warning">89.2%</span></td>
+                            <td class="number">4.5</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Direct</strong></td>
+                            <td class="number">4,000</td>
+                            <td class="number">3,850</td>
+                            <td class="number"><span class="heat-good">93.1%</span></td>
+                            <td class="number"><span class="heat-warning">85.2%</span></td>
+                            <td class="number"><span class="heat-warning">9.8%</span></td>
+                            <td class="number"><span class="heat-good">90.5%</span></td>
+                            <td class="number">5.1</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>TOTAL</strong></td>
+                            <td class="number"><strong>12,450</strong></td>
+                            <td class="number"><strong>11,970</strong></td>
+                            <td class="number"><strong>94.2%</strong></td>
+                            <td class="number"><strong>87.5%</strong></td>
+                            <td class="number"><strong>11.4%</strong></td>
+                            <td class="number"><strong>91.5%</strong></td>
+                            <td class="number"><strong>4.5</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="info-box">
+                    <div class="info-box-title">Clickthrough Analysis</div>
+                    Fill Rate Loss: Stock not available vs Stock available but not invoiced | OTIF Loss: Stock availability, Warehouse delays, Transit delays
+                </div>
+            </div>
+
+            <!-- RM/PM Stock and Trucks -->
+            <div class="grid-2">
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <div>
+                            <span class="visual-title">RM/PM Stock Status</span>
+                            <span class="hierarchy-badge">SKU Level</span>
+                        </div>
+                    </div>
+                    <div style="padding:16px">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Status</th>
+                                    <th class="number"># SKUs</th>
+                                    <th class="number">Value (₹L)</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot red"></span>Stock Out</span></td>
+                                    <td class="number"><span class="heat-bad">12</span></td>
+                                    <td class="number">45.2</td>
+                                    <td><button class="drill-btn">View Details</button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot yellow"></span>Low Stock (&lt;3 days)</span></td>
+                                    <td class="number"><span class="heat-warning">28</span></td>
+                                    <td class="number">89.5</td>
+                                    <td><button class="drill-btn">View Details</button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot green"></span>Normal</span></td>
+                                    <td class="number"><span class="heat-good">156</span></td>
+                                    <td class="number">1,245.8</td>
+                                    <td><button class="drill-btn">View Details</button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot blue"></span>High Stock (&gt;30 days)</span></td>
+                                    <td class="number"><span class="heat-warning">18</span></td>
+                                    <td class="number">234.1</td>
+                                    <td><button class="drill-btn">View Details</button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-box-title">Clickthrough Data Available</div>
+                        Consumption vs Forecast, Purchase vs Forecast, Order TAT vs Norm, Pending MRNs
+                    </div>
+                </div>
+
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <div>
+                            <span class="visual-title">RM/PM Trucks Pending Unloading</span>
+                            <span class="hierarchy-badge">Supplier Level</span>
+                        </div>
+                    </div>
+                    <div style="padding:16px">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th class="number">Pending &gt;24hrs</th>
+                                    <th class="number">Pending &gt;48hrs</th>
+                                    <th>Delay Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ABC Packaging Ltd</td>
+                                    <td class="number"><span class="heat-bad">8</span></td>
+                                    <td class="number"><span class="heat-bad">3</span></td>
+                                    <td>Quality Inspection Delay</td>
+                                </tr>
+                                <tr>
+                                    <td>XYZ Raw Materials</td>
+                                    <td class="number"><span class="heat-warning">5</span></td>
+                                    <td class="number"><span class="heat-neutral">0</span></td>
+                                    <td>Gate Entry Delay</td>
+                                </tr>
+                                <tr>
+                                    <td>PQR Ingredients</td>
+                                    <td class="number"><span class="heat-warning">6</span></td>
+                                    <td class="number"><span class="heat-warning">2</span></td>
+                                    <td>Unloading Bay Full</td>
+                                </tr>
+                                <tr>
+                                    <td>Others (4 suppliers)</td>
+                                    <td class="number">4</td>
+                                    <td class="number">0</td>
+                                    <td>Various</td>
+                                </tr>
+                                <tr class="total-row">
+                                    <td><strong>TOTAL</strong></td>
+                                    <td class="number"><strong>23</strong></td>
+                                    <td class="number"><strong>5</strong></td>
+                                    <td>-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quality Metrics -->
+            <div class="grid-3">
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Quality Metrics</span>
+                    </div>
+                    <div style="padding:16px">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th class="number">FTD</th>
+                                    <th class="number">MTD</th>
+                                    <th class="number">Target</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Air Leak Rate</td>
+                                    <td class="number"><span class="heat-good">0.8%</span></td>
+                                    <td class="number">0.9%</td>
+                                    <td class="number">&lt;1.5%</td>
+                                </tr>
+                                <tr>
+                                    <td>RM/PM Rejection</td>
+                                    <td class="number"><span class="heat-warning">2.3%</span></td>
+                                    <td class="number">1.8%</td>
+                                    <td class="number">&lt;1.5%</td>
+                                </tr>
+                                <tr>
+                                    <td>Rejected Qty</td>
+                                    <td class="number">145 kg</td>
+                                    <td class="number">2,340 kg</td>
+                                    <td class="number">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">FG Stock Age (Plant)</span>
+                    </div>
+                    <div style="padding:16px">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Shelf Life</th>
+                                    <th class="number">Cases</th>
+                                    <th class="number">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot green"></span>&gt;50%</span></td>
+                                    <td class="number"><span class="heat-good">8,450</span></td>
+                                    <td class="number">₹124.5L</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot yellow"></span>20-50%</span></td>
+                                    <td class="number"><span class="heat-warning">234</span></td>
+                                    <td class="number">₹12.5L</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot red"></span>&lt;20%</span></td>
+                                    <td class="number"><span class="heat-bad">45</span></td>
+                                    <td class="number">₹2.8L</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="status"><span class="status-dot red"></span>Expired</span></td>
+                                    <td class="number"><span class="heat-bad">12</span></td>
+                                    <td class="number">₹0.8L</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <div>
+                            <span class="visual-title">RM/PM Rejections</span>
+                            <span class="hierarchy-badge">SKU → Supplier</span>
+                        </div>
+                    </div>
+                    <div style="padding:16px">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th class="number">Rejected</th>
+                                    <th class="number">Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Packaging Film</td>
+                                    <td class="number">85 kg</td>
+                                    <td class="number"><span class="heat-warning">3.5%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Sugar</td>
+                                    <td class="number">45 kg</td>
+                                    <td class="number"><span class="heat-good">0.9%</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Flour</td>
+                                    <td class="number">15 kg</td>
+                                    <td class="number"><span class="heat-good">0.4%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CFA PERFORMANCE -->
+        <section id="cfa" class="dashboard-section">
+            <div class="section-header">
+                <h1 class="section-title">
+                    <span class="section-icon">CF</span>
+                    CFA Performance
+                </h1>
+                <p class="section-subtitle">Order Fulfillment, Stock Coverage & Aging Analysis</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-row">
+                <div class="filter-chip">
+                    <div class="filter-label">CFA</div>
+                    <div class="filter-value">All CFAs</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">Channel</div>
+                    <div class="filter-value">All Channels</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">Customer</div>
+                    <div class="filter-value">All</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">Period</div>
+                    <div class="filter-value">MTD</div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-row">
+                <div class="kpi-card orange">
+                    <div class="kpi-header">
+                        <span class="kpi-title">OTIF % (Monthly)</span>
+                        <span class="kpi-badge mtd">Monthly</span>
+                    </div>
+                    <div class="kpi-value orange">86.2%</div>
+                    <div class="kpi-trend">
+                        <span class="change down">↓ 3.8%</span>
+                        <span>vs target 90%</span>
+                    </div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Carton Fill Rate</span>
+                        <span class="kpi-badge mtd">MTD</span>
+                    </div>
+                    <div class="kpi-value green">93.5%</div>
+                    <div class="kpi-trend">
+                        <span class="change up">↑ 1.2%</span>
+                        <span>vs last month</span>
+                    </div>
+                </div>
+                <div class="kpi-card green">
+                    <div class="kpi-header">
+                        <span class="kpi-title">SKU Fill Rate</span>
+                        <span class="kpi-badge mtd">MTD</span>
+                    </div>
+                    <div class="kpi-value green">91.8%</div>
+                    <div class="kpi-trend">
+                        <span class="change up">↑ 0.8%</span>
+                        <span>vs last month</span>
+                    </div>
+                </div>
+                <div class="kpi-card red">
+                    <div class="kpi-header">
+                        <span class="kpi-title">BBND Cases</span>
+                        <span class="kpi-badge live">LIVE</span>
+                    </div>
+                    <div class="kpi-value red">1,245</div>
+                    <div class="kpi-trend">
+                        <span>₹8.5L value</span>
+                        <span class="change down">↑ 12%</span>
+                        <span>from yesterday</span>
+                    </div>
+                </div>
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Stock Coverage</span>
+                        <span class="kpi-badge live">LIVE</span>
+                    </div>
+                    <div class="kpi-value neutral">92%</div>
+                    <div class="kpi-trend">
+                        <span>vs Norm (5/10/20 days)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="chart-row">
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">OTIF Trend (30 Days)</span>
+                    </div>
+                    <div class="chart-container"><canvas id="otifTrendChart"></canvas></div>
+                </div>
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Customer-wise OTIF</span>
+                    </div>
+                    <div class="chart-container"><canvas id="custOtifChart"></canvas></div>
+                </div>
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">OTIF Loss Breakdown</span>
+                    </div>
+                    <div class="chart-container"><canvas id="otifLossChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- CFA OTIF Matrix -->
+            <div class="visual-card">
+                <div class="visual-header">
+                    <div>
+                        <span class="visual-title">CFA OTIF & Fill Rate Performance</span>
+                        <span class="hierarchy-badge">Customer → Order</span>
+                    </div>
+                    <div class="visual-actions">
+                        <button class="visual-btn">⊞</button>
+                        <button class="visual-btn">↓</button>
+                        <button class="visual-btn">⋮</button>
+                    </div>
+                </div>
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Customer / Order</th>
+                            <th class="number">Orders</th>
+                            <th class="number">OTIF %</th>
+                            <th class="number">Carton Fill %</th>
+                            <th class="number">SKU Fill %</th>
+                            <th>Loss Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Big Bazaar</strong></td>
+                            <td class="number">245</td>
+                            <td class="number"><span class="heat-warning">84.5%</span></td>
+                            <td class="number"><span class="heat-good">94.2%</span></td>
+                            <td class="number"><span class="heat-good">92.1%</span></td>
+                            <td>Transit Delays</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td>Order #BB-45621</td>
+                            <td class="number">-</td>
+                            <td class="number"><span class="heat-bad">0%</span></td>
+                            <td class="number"><span class="heat-warning">85%</span></td>
+                            <td class="number"><span class="heat-warning">80%</span></td>
+                            <td>Stock Not Available</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>D-Mart</strong></td>
+                            <td class="number">189</td>
+                            <td class="number"><span class="heat-good">91.2%</span></td>
+                            <td class="number"><span class="heat-good">96.5%</span></td>
+                            <td class="number"><span class="heat-good">94.8%</span></td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Reliance Fresh</strong></td>
+                            <td class="number">156</td>
+                            <td class="number"><span class="heat-warning">82.3%</span></td>
+                            <td class="number"><span class="heat-warning">89.1%</span></td>
+                            <td class="number"><span class="heat-warning">87.5%</span></td>
+                            <td>Warehouse Delays</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Spencer's</strong></td>
+                            <td class="number">98</td>
+                            <td class="number"><span class="heat-good">89.5%</span></td>
+                            <td class="number"><span class="heat-good">93.2%</span></td>
+                            <td class="number"><span class="heat-good">91.8%</span></td>
+                            <td>-</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>TOTAL</strong></td>
+                            <td class="number"><strong>688</strong></td>
+                            <td class="number"><strong>86.2%</strong></td>
+                            <td class="number"><strong>93.5%</strong></td>
+                            <td class="number"><strong>91.8%</strong></td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="info-box">
+                    <div class="info-box-title">OTIF Loss Breakdown (Available via Clickthrough)</div>
+                    Stock not available: 45% | Warehouse delays (picking, packing): 30% | Transit delays: 25%
+                </div>
+            </div>
+
+            <!-- Stock Coverage and BBND -->
+            <div class="grid-2">
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <div>
+                            <span class="visual-title">Stock Coverage vs Norm</span>
+                            <span class="hierarchy-badge">Channel → SKU</span>
+                        </div>
+                    </div>
+                    <div style="padding:16px">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Channel</th>
+                                    <th class="number">Norm (Days)</th>
+                                    <th class="number">Actual (Days)</th>
+                                    <th class="number">Coverage %</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="expand-icon">+</span>General Trade</td>
+                                    <td class="number">5</td>
+                                    <td class="number">4.8</td>
+                                    <td class="number"><span class="heat-good">96%</span></td>
+                                    <td><span class="status"><span class="status-dot green"></span>Healthy</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="expand-icon">+</span>LP (Large Pack)</td>
+                                    <td class="number">10</td>
+                                    <td class="number">8.2</td>
+                                    <td class="number"><span class="heat-warning">82%</span></td>
+                                    <td><span class="status"><span class="status-dot yellow"></span>Low</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="expand-icon">+</span>E-Commerce</td>
+                                    <td class="number">20</td>
+                                    <td class="number">22.5</td>
+                                    <td class="number"><span class="heat-good">112%</span></td>
+                                    <td><span class="status"><span class="status-dot green"></span>Healthy</span></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="expand-icon">+</span>Modern Trade</td>
+                                    <td class="number">7</td>
+                                    <td class="number">5.1</td>
+                                    <td class="number"><span class="heat-bad">73%</span></td>
+                                    <td><span class="status"><span class="status-dot red"></span>Critical</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <div>
+                            <span class="visual-title">BBND (Billed But Not Dispatched)</span>
+                            <span class="hierarchy-badge">SKU Level</span>
+                        </div>
+                    </div>
+                    <div style="padding:16px">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th class="number">Cases</th>
+                                    <th class="number">Value (₹)</th>
+                                    <th class="number">Age (Days)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Cream Biscuit 200g</td>
+                                    <td class="number"><span class="heat-bad">345</span></td>
+                                    <td class="number">2,34,500</td>
+                                    <td class="number"><span class="heat-bad">5</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Choco Chips 150g</td>
+                                    <td class="number"><span class="heat-warning">234</span></td>
+                                    <td class="number">1,87,200</td>
+                                    <td class="number"><span class="heat-warning">3</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Salted Snacks 100g</td>
+                                    <td class="number">189</td>
+                                    <td class="number">1,13,400</td>
+                                    <td class="number">2</td>
+                                </tr>
+                                <tr>
+                                    <td>Others (45 SKUs)</td>
+                                    <td class="number">477</td>
+                                    <td class="number">3,15,200</td>
+                                    <td class="number">1-4</td>
+                                </tr>
+                                <tr class="total-row">
+                                    <td><strong>TOTAL</strong></td>
+                                    <td class="number"><strong>1,245</strong></td>
+                                    <td class="number"><strong>8,50,300</strong></td>
+                                    <td class="number">-</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FG Stock Age at CFA -->
+            <div class="visual-card">
+                <div class="visual-header">
+                    <div>
+                        <span class="visual-title">FG Stock Age Analysis (at CFA)</span>
+                        <span class="hierarchy-badge">SKU Level</span>
+                    </div>
+                </div>
+                <div style="padding:16px">
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th>Shelf Life Status</th>
+                                <th class="number">Cases</th>
+                                <th class="number">Value (₹L)</th>
+                                <th class="number">% of Total</th>
+                                <th>Action Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="status"><span class="status-dot green"></span>&gt;50% Shelf Life</span></td>
+                                <td class="number"><span class="heat-good">45,230</span></td>
+                                <td class="number">324.5</td>
+                                <td class="number">78.5%</td>
+                                <td>No action</td>
+                            </tr>
+                            <tr>
+                                <td><span class="status"><span class="status-dot yellow"></span>20-50% Shelf Life</span></td>
+                                <td class="number"><span class="heat-warning">8,450</span></td>
+                                <td class="number">62.3</td>
+                                <td class="number">14.7%</td>
+                                <td>Push Sales</td>
+                            </tr>
+                            <tr>
+                                <td><span class="status"><span class="status-dot red"></span>&lt;20% Shelf Life</span></td>
+                                <td class="number"><span class="heat-bad">3,120</span></td>
+                                <td class="number">24.8</td>
+                                <td class="number">5.4%</td>
+                                <td>Urgent Liquidation</td>
+                            </tr>
+                            <tr>
+                                <td><span class="status"><span class="status-dot red"></span>Expired</span></td>
+                                <td class="number"><span class="heat-bad">780</span></td>
+                                <td class="number">6.2</td>
+                                <td class="number">1.4%</td>
+                                <td>Write-off</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>TOTAL</strong></td>
+                                <td class="number"><strong>57,580</strong></td>
+                                <td class="number"><strong>417.8</strong></td>
+                                <td class="number"><strong>100%</strong></td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAYMENT PERFORMANCE -->
+        <section id="payment" class="dashboard-section">
+            <div class="section-header">
+                <h1 class="section-title">
+                    <span class="section-icon">PY</span>
+                    Payment Performance
+                </h1>
+                <p class="section-subtitle">Supplier Payment Tracking & Overdue Analysis</p>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters-row">
+                <div class="filter-chip">
+                    <div class="filter-label">Company</div>
+                    <div class="filter-value">All</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">Supplier</div>
+                    <div class="filter-value">All Suppliers</div>
+                </div>
+                <div class="filter-chip">
+                    <div class="filter-label">As On</div>
+                    <div class="filter-value">02-Dec-2025</div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-row">
+                <div class="kpi-card red">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Total Overdue Invoices</span>
+                        <span class="kpi-badge live">LIVE</span>
+                    </div>
+                    <div class="kpi-value red">156</div>
+                    <div class="kpi-trend">
+                        <span class="change down">↑ 12</span>
+                        <span>from last week</span>
+                    </div>
+                </div>
+                <div class="kpi-card red">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Overdue Value</span>
+                        <span class="kpi-badge live">LIVE</span>
+                    </div>
+                    <div class="kpi-value red">₹45.2L</div>
+                    <div class="kpi-trend">
+                        <span class="change down">↑ ₹8.5L</span>
+                        <span>from last week</span>
+                    </div>
+                </div>
+                <div class="kpi-card orange">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Avg Days Overdue</span>
+                        <span class="kpi-badge live">LIVE</span>
+                    </div>
+                    <div class="kpi-value orange">12.5</div>
+                    <div class="kpi-trend">
+                        <span>days past due date</span>
+                    </div>
+                </div>
+                <div class="kpi-card orange">
+                    <div class="kpi-header">
+                        <span class="kpi-title">On-Time Payment %</span>
+                        <span class="kpi-badge mtd">MTD</span>
+                    </div>
+                    <div class="kpi-value orange">82.3%</div>
+                    <div class="kpi-trend">
+                        <span class="change down">↓ 5.2%</span>
+                        <span>vs target 95%</span>
+                    </div>
+                </div>
+                <div class="kpi-card yellow">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Oldest Invoice</span>
+                        <span class="kpi-badge live">LIVE</span>
+                    </div>
+                    <div class="kpi-value neutral">28</div>
+                    <div class="kpi-trend">
+                        <span>days overdue</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="chart-row">
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Payment Trend (30 Days)</span>
+                    </div>
+                    <div class="chart-container"><canvas id="payTrendChart"></canvas></div>
+                </div>
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Company-wise Overdue</span>
+                    </div>
+                    <div class="chart-container"><canvas id="compOverdueChart"></canvas></div>
+                </div>
+                <div class="visual-card">
+                    <div class="visual-header">
+                        <span class="visual-title">Aging Distribution</span>
+                    </div>
+                    <div class="chart-container"><canvas id="agingDistChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Payment Matrix -->
+            <div class="visual-card">
+                <div class="visual-header">
+                    <div>
+                        <span class="visual-title">Supplier Payments Outside Norms</span>
+                        <span class="hierarchy-badge">Company → Supplier</span>
+                    </div>
+                    <div class="visual-actions">
+                        <button class="visual-btn">⊞</button>
+                        <button class="visual-btn">↓</button>
+                        <button class="visual-btn">⋮</button>
+                    </div>
+                </div>
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th>Company / Supplier</th>
+                            <th class="number"># Invoices</th>
+                            <th class="number">Overdue Amount (₹L)</th>
+                            <th class="number">Avg Days Overdue</th>
+                            <th class="number">Oldest Invoice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Head Office</strong></td>
+                            <td class="number"><span class="heat-bad">68</span></td>
+                            <td class="number data-bar-cell">
+                                <div class="data-bar" style="width:50%;background:var(--red)"></div>
+                                <span class="data-bar-value">22.4</span>
+                            </td>
+                            <td class="number"><span class="heat-bad">14.2</span></td>
+                            <td class="number">28 days</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td>ABC Packaging Ltd</td>
+                            <td class="number"><span class="heat-warning">23</span></td>
+                            <td class="number">8.5</td>
+                            <td class="number">12.5</td>
+                            <td class="number">21 days</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td>XYZ Raw Materials</td>
+                            <td class="number"><span class="heat-warning">18</span></td>
+                            <td class="number">6.2</td>
+                            <td class="number"><span class="heat-bad">15.8</span></td>
+                            <td class="number"><span class="heat-bad">28 days</span></td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td>PQR Ingredients</td>
+                            <td class="number">15</td>
+                            <td class="number">4.8</td>
+                            <td class="number">10.2</td>
+                            <td class="number">18 days</td>
+                        </tr>
+                        <tr class="row-level-1">
+                            <td>Others (12 suppliers)</td>
+                            <td class="number">12</td>
+                            <td class="number">2.9</td>
+                            <td class="number">8.5</td>
+                            <td class="number">15 days</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Greater Noida Plant</strong></td>
+                            <td class="number"><span class="heat-warning">45</span></td>
+                            <td class="number data-bar-cell">
+                                <div class="data-bar" style="width:28%;background:var(--orange)"></div>
+                                <span class="data-bar-value">12.8</span>
+                            </td>
+                            <td class="number">11.5</td>
+                            <td class="number">22 days</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>Baddi Plant</strong></td>
+                            <td class="number"><span class="heat-warning">28</span></td>
+                            <td class="number data-bar-cell">
+                                <div class="data-bar" style="width:14%;background:var(--orange)"></div>
+                                <span class="data-bar-value">6.5</span>
+                            </td>
+                            <td class="number">9.8</td>
+                            <td class="number">18 days</td>
+                        </tr>
+                        <tr>
+                            <td><span class="expand-icon">+</span><strong>CFA Payments</strong></td>
+                            <td class="number">15</td>
+                            <td class="number data-bar-cell">
+                                <div class="data-bar" style="width:8%;background:var(--accent)"></div>
+                                <span class="data-bar-value">3.5</span>
+                            </td>
+                            <td class="number">7.2</td>
+                            <td class="number">12 days</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td><strong>TOTAL</strong></td>
+                            <td class="number"><strong>156</strong></td>
+                            <td class="number"><strong>45.2</strong></td>
+                            <td class="number"><strong>12.5</strong></td>
+                            <td class="number"><strong>28 days</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: rgba(209,52,56,0.3);"></div>
+                        &gt;20 days overdue
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: rgba(255,185,0,0.3);"></div>
+                        10-20 days overdue
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: rgba(16,124,16,0.3);"></div>
+                        &lt;10 days overdue
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aging Buckets -->
+            <div class="visual-card">
+                <div class="visual-header">
+                    <span class="visual-title">Payment Aging Buckets</span>
+                </div>
+                <div style="padding:16px">
+                    <table class="matrix-table">
+                        <thead>
+                            <tr>
+                                <th>Aging Bucket</th>
+                                <th class="number"># Invoices</th>
+                                <th class="number">Amount (₹L)</th>
+                                <th class="number">% of Total</th>
+                                <th>Priority</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1-7 Days Overdue</td>
+                                <td class="number">42</td>
+                                <td class="number">8.5</td>
+                                <td class="number">18.8%</td>
+                                <td><span class="status"><span class="status-dot blue"></span>Low</span></td>
+                            </tr>
+                            <tr>
+                                <td>8-14 Days Overdue</td>
+                                <td class="number"><span class="heat-warning">58</span></td>
+                                <td class="number">15.2</td>
+                                <td class="number"><span class="heat-warning">33.6%</span></td>
+                                <td><span class="status"><span class="status-dot yellow"></span>Medium</span></td>
+                            </tr>
+                            <tr>
+                                <td>15-21 Days Overdue</td>
+                                <td class="number"><span class="heat-bad">35</span></td>
+                                <td class="number">12.8</td>
+                                <td class="number"><span class="heat-bad">28.3%</span></td>
+                                <td><span class="status"><span class="status-dot red"></span>High</span></td>
+                            </tr>
+                            <tr>
+                                <td>&gt;21 Days Overdue</td>
+                                <td class="number"><span class="heat-bad">21</span></td>
+                                <td class="number">8.7</td>
+                                <td class="number"><span class="heat-bad">19.2%</span></td>
+                                <td><span class="status"><span class="status-dot red"></span>Critical</span></td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>TOTAL</strong></td>
+                                <td class="number"><strong>156</strong></td>
+                                <td class="number"><strong>45.2</strong></td>
+                                <td class="number"><strong>100%</strong></td>
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            // Update nav tabs
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            // Reinitialize charts if needed
+            setTimeout(initCharts, 100);
+        }
+
+        function initCharts() {
+            // Production Trend Chart
+            const prodCtx = document.getElementById('prodTrendChart');
+            if (prodCtx && !prodCtx.chart) {
+                prodCtx.chart = new Chart(prodCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['26 Nov', '27 Nov', '28 Nov', '29 Nov', '30 Nov', '1 Dec', '2 Dec'],
+                        datasets: [{
+                            label: 'Production',
+                            data: [11200, 11800, 10900, 12100, 11500, 12200, 12450],
+                            borderColor: '#0078d4',
+                            backgroundColor: 'rgba(0,120,212,0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }, {
+                            label: 'Target',
+                            data: [12600, 12600, 12600, 12600, 12600, 12600, 12600],
+                            borderColor: '#a19f9d',
+                            borderDash: [5, 5],
+                            fill: false,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+
+            // Plant Production Chart
+            const plantCtx = document.getElementById('plantProdChart');
+            if (plantCtx && !plantCtx.chart) {
+                plantCtx.chart = new Chart(plantCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Greater Noida', 'Baddi', 'Rudrapur'],
+                        datasets: [{
+                            label: 'FTD',
+                            data: [5240, 4120, 3090],
+                            backgroundColor: ['#107c10', '#ff8c00', '#107c10']
+                        }, {
+                            label: 'Target',
+                            data: [5000, 4600, 3000],
+                            backgroundColor: 'rgba(0,0,0,0.1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+
+            // Fill Rate & OTIF Chart
+            const fillCtx = document.getElementById('fillOtifChart');
+            if (fillCtx && !fillCtx.chart) {
+                fillCtx.chart = new Chart(fillCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['26 Nov', '27 Nov', '28 Nov', '29 Nov', '30 Nov', '1 Dec', '2 Dec'],
+                        datasets: [{
+                            label: 'Fill Rate',
+                            data: [92.1, 93.5, 91.8, 94.2, 93.8, 94.5, 94.2],
+                            borderColor: '#107c10',
+                            tension: 0.4,
+                            borderWidth: 2
+                        }, {
+                            label: 'OTIF',
+                            data: [85.2, 86.8, 84.5, 88.1, 86.5, 87.2, 87.5],
+                            borderColor: '#ff8c00',
+                            tension: 0.4,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: { y: { min: 80, max: 100 } }
+                    }
+                });
+            }
+
+            // OTIF Trend Chart
+            const otifCtx = document.getElementById('otifTrendChart');
+            if (otifCtx && !otifCtx.chart) {
+                otifCtx.chart = new Chart(otifCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'OTIF %',
+                            data: [84.5, 85.8, 87.2, 86.2],
+                            borderColor: '#ff8c00',
+                            backgroundColor: 'rgba(255,140,0,0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { min: 80, max: 95 } }
+                    }
+                });
+            }
+
+            // Customer OTIF Chart
+            const custCtx = document.getElementById('custOtifChart');
+            if (custCtx && !custCtx.chart) {
+                custCtx.chart = new Chart(custCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Big Bazaar', 'D-Mart', 'Reliance', 'Spencer\'s'],
+                        datasets: [{
+                            label: 'OTIF %',
+                            data: [84.5, 91.2, 82.3, 89.5],
+                            backgroundColor: ['#ffb900', '#107c10', '#d13438', '#107c10']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        scales: { x: { min: 75, max: 100 } }
+                    }
+                });
+            }
+
+            // OTIF Loss Chart
+            const lossCtx = document.getElementById('otifLossChart');
+            if (lossCtx && !lossCtx.chart) {
+                lossCtx.chart = new Chart(lossCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Stock NA', 'Warehouse Delays', 'Transit Delays'],
+                        datasets: [{
+                            data: [45, 30, 25],
+                            backgroundColor: ['#d13438', '#ffb900', '#0078d4']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+
+            // Payment Trend Chart
+            const payCtx = document.getElementById('payTrendChart');
+            if (payCtx && !payCtx.chart) {
+                payCtx.chart = new Chart(payCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                        datasets: [{
+                            label: 'Overdue (₹L)',
+                            data: [32.5, 38.2, 41.8, 45.2],
+                            borderColor: '#d13438',
+                            backgroundColor: 'rgba(209,52,56,0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            // Company Overdue Chart
+            const compCtx = document.getElementById('compOverdueChart');
+            if (compCtx && !compCtx.chart) {
+                compCtx.chart = new Chart(compCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Head Office', 'GN Plant', 'Baddi', 'CFA'],
+                        datasets: [{
+                            label: 'Overdue (₹L)',
+                            data: [22.4, 12.8, 6.5, 3.5],
+                            backgroundColor: ['#d13438', '#ff8c00', '#ffb900', '#0078d4']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            // Aging Distribution Chart
+            const agingCtx = document.getElementById('agingDistChart');
+            if (agingCtx && !agingCtx.chart) {
+                agingCtx.chart = new Chart(agingCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['1-7 days', '8-14 days', '15-21 days', '>21 days'],
+                        datasets: [{
+                            data: [42, 58, 35, 21],
+                            backgroundColor: ['#0078d4', '#ffb900', '#ff8c00', '#d13438']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        // Initialize charts on load
+        document.addEventListener('DOMContentLoaded', initCharts);
+    </script>
+</body>
+</html>
